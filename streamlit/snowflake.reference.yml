@@ -1,0 +1,42 @@
+definition_version: 2
+
+# Reference only. Do not deploy or rename this manifest for CLI use.
+# P9 in docs/COCO_PLAYBOOK.html builds a new app with its own runtime and access model.
+
+entities:
+  dq_command_center:
+    type: streamlit
+    identifier:
+      name: DQ_COMMAND_CENTER          # rename to suit your convention
+      database: "<<DQ_DB>>"            # control plane database
+      schema: "<<DQ_SCHEMA_NAME>>"     # control plane schema
+    title: "Data Quality Command Center"
+    comment: "Single pane of glass over the DQ control plane"
+    query_warehouse: "<<DQ_WH>>"
+
+    # Illustrative container runtime settings, not provisioned by the pilot.
+    runtime_name: SYSTEM$ST_CONTAINER_RUNTIME_PY3_11
+    compute_pool: "<<DQ_COMPUTE_POOL>>"
+    external_access_integrations:
+      - "<<DQ_EXTERNAL_ACCESS_INTEGRATION>>"
+
+    main_file: streamlit_app.py
+    artifacts:
+      - streamlit_app.py
+      - pyproject.toml
+      - lib/__init__.py
+      - lib/session.py
+      - lib/config.py
+      - lib/queries.py
+      - lib/actions.py
+      - lib/ui.py
+      - app_pages/__init__.py
+      - app_pages/overview.py
+      - app_pages/issues.py
+      - app_pages/monitors.py
+      - app_pages/rules.py
+      - app_pages/alerts.py
+      - app_pages/pipeline_ops.py
+      - app_pages/coverage.py
+      - app_pages/trends.py
+      - app_pages/admin.py

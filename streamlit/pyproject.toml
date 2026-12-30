@@ -1,0 +1,14 @@
+[project]
+name = "dq-command-center-reference"
+version = "1.0.0"
+description = "Reference source for data quality monitoring and remediation"
+requires-python = ">=3.11"
+dependencies = [
+    # Declared explicitly: streamlit[snowflake] gates the connector on
+    # python_version < "3.12", so on 3.12+ it is silently skipped.
+    "snowflake-connector-python>=3.3.0",
+    "snowflake-snowpark-python>=1.20.0",
+    "streamlit[snowflake]>=1.54.0",
+    "altair>=5.0.0",
+    "pandas>=2.0.0",
+]

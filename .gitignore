@@ -1,0 +1,36 @@
+# Resolved settings and evidence stay local
+/config/environments/*
+!/config/environments/_template.sql
+/.private/
+/evidence/
+*.local.sql
+*.log
+.env
+.env.*
+connections.toml
+**/.streamlit/secrets.toml
+*.p8
+*.pem
+*.key
+*token*
+
+# Snowflake CLI build output
+output/
+build/
+dist/
+.snowflake/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.uv/
+uv.lock
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

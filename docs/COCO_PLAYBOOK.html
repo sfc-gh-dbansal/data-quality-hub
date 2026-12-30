@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Quality Command Center | Cortex Code Prompt Playbook</title>
+  <style>
+    :root { color-scheme: light; --ink: #13263b; --muted: #445b71; --accent: #075d83; --line: #ccdce8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f2f7fb; color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
+    header { padding: 2.8rem 1rem; background: #102f47; color: #fff; }
+    header p { max-width: 63ch; }
+    header .eyebrow { color: #a4def5; }
+    h1, h2 { line-height: 1.18; margin: 0 0 .55rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); }
+    h2 { font-size: clamp(1.25rem, 3vw, 1.58rem); }
+    p { margin: .5rem 0 1rem; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #1478a7; outline-offset: 3px; }
+    .wrap { width: min(100%, 66rem); margin: auto; }
+    .eyebrow { margin-bottom: .65rem; font-size: .78rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+    main { padding: 1.5rem 1rem; }
+    .intro, .card { padding: clamp(.85rem, 3vw, 1.65rem); margin-bottom: 1.1rem; background: #fff; border: 1px solid var(--line); border-radius: .8rem; }
+    .intro ol { padding-left: 1.35rem; }
+    .intro li { margin-bottom: .4rem; }
+    .callout { padding: .7rem .95rem; border-left: 4px solid #1681a8; background: #eaf5fa; }
+    nav ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .25rem .9rem; margin-bottom: 0; }
+    .card > p { color: var(--muted); }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin-top: .8rem; }
+    button { padding: .42rem .75rem; background: var(--accent); border: 1px solid transparent; border-radius: .35rem; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+    button:hover { background: #064762; }
+    .copy-status { font-size: .85rem; color: var(--muted); }
+    pre { margin: .6rem 0 0; padding: .9rem; border: 1px solid var(--line); border-radius: .45rem; background: #f6f9fb; font: .94rem/1.55 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+    footer { font-size: .92rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Cortex Code prompt playbook / DEV build-along</p>
+      <h1>Data Quality Command Center</h1>
+      <p>Build a small, governed Command Center in your Snowflake environment. Start with one approved synthetic output and prove the issue workflow before expanding.</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="start">
+      <h2 id="start">Before you start</h2>
+      <ol>
+        <li>Complete the <a href="CLIENT_INTAKE.md">client intake worksheet</a> with the client. It lists every value P0–P10 ask for.</li>
+        <li>Open the repository root in Cortex Code and read <a href="../AGENTS.md">AGENTS.md</a>. Use the <a href="EXTENDING.md">reference map</a> to find individual SQL patterns.</li>
+        <li>Start at P0 and copy one complete prompt at a time. Carry the prior step's approved scope, decisions, and verified outputs forward. If you open a new session, paste that handoff with the next prompt; do not paste credentials or raw data.</li>
+        <li>Approve the plan before implementation. Review the exact diff and authorize each DEV execution separately. A missing input, role, or failed check is a stop, not permission to widen scope.</li>
+      </ol>
+      <p class="callout"><strong>Source reference only.</strong> Do not run the numbered SQL files in order or deploy the bundled <code>streamlit/</code> source. There are no native attachments, recurring automation, outbound notifications, raw-row views, or production changes in this pilot.</p>
+      <nav aria-label="Prompt index">
+        <ol start="0">
+          <li><a href="#p0">Pin the DEV boundary</a></li>
+          <li><a href="#p1">Draft the local environment config</a></li>
+          <li><a href="#p2">Review privileges and approve the plan</a></li>
+          <li><a href="#p3">Build and verify the pilot control plane</a></li>
+          <li><a href="#p4">Confirm the output grain</a></li>
+          <li><a href="#p5">Measure before setting thresholds</a></li>
+          <li><a href="#p6">Register monitors without attachment</a></li>
+          <li><a href="#p7">Prove the same-issue lifecycle</a></li>
+          <li><a href="#p8">Create two governed views</a></li>
+          <li><a href="#p9">Build your app and test it in DEV</a></li>
+          <li><a href="#p10">Verify the handoff and rebuild controls</a></li>
+        </ol>
+      </nav>
+    </section>
+
+    <section class="card" id="p0" aria-labelledby="title-0">
+      <div class="eyebrow">P0 / Read-only</div>
+      <h2 id="title-0">Pin the DEV boundary</h2>
+      <p>Output: one approved scope record with verified identity and a read/write allowlist.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-0" aria-label="Copy prompt P0">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-0">P0. Read AGENTS.md and docs/EXTENDING.md at the repository root. We are building a DEV pilot, not deploying the reference implementation. Do not write anything to Snowflake or enumerate the account.
+
+Ask me for the approved named DEV connection, expected organization/account name and account locator, existing dedicated DEV roles, approved warehouse and pre-provisioned write schema, exact FQN of one approved synthetic output, and the proposed separate fixture FQN. Record the expected scope independently of what the connection returns. List allowed reads and proposed writes separately; no wildcard or search of other schemas. Identify the output owner and the approved test identities for assigned steward, unassigned steward, and leadership. Do not ask me to paste credentials.
+
+With the approved connection and named DEV role, disable secondary roles and check the actual organization, account name/locator, user, role, warehouse, database, and schema. Do not fall back to the default connection. Confirm only the named objects and permitted metadata. If the fixture does not exist yet, record it as proposed, not verified. Stop on missing access, mismatch, or unknown scope. Do not request an elevated role.
+
+Return the pinned scope, verified identity, owner, and open questions. No account-wide metadata, raw rows, source changes, or DDL/DML. Stop for my confirmation before P1.</pre>
+    </section>
+
+    <section class="card" id="p1" aria-labelledby="title-1">
+      <div class="eyebrow">P1 / Configuration draft</div>
+      <h2 id="title-1">Draft the local environment config</h2>
+      <p>Output: proposed local settings and a guard design, not a deployed environment.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-1" aria-label="Copy prompt P1">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-1">P1. Use the confirmed P0 scope. Read config/environments/_template.sql and AGENTS.md. Propose a minimal local config at config/environments/dev.local.sql and a separate session guard in pilot/sql/00_assert_dev.sql. Show the draft only; do not write files or execute SQL yet.
+
+Pin the expected DEV account, locator, role, warehouse, fully qualified control schema, read-only synthetic output, and separate writable fixture. Record allowed identifiers and intended grantees explicitly. Leave unknown settings visibly unresolved and block execution. Keep settings local and untracked. No credentials, guessed defaults, elevated roles, or integration settings. Omit scheduling and notification inputs. Monitor settings stay under code review, not app editing.
+
+Draft a guard that raises on missing, null, or unresolved settings and on any organization, account, locator, role, warehouse, database, or schema mismatch. Verify in the same session that will execute writes, with secondary roles disabled for CLI execution and no context switch after the guard. Also restrict reviewed SQL and application code to the allowlisted targets; a DEV label is not isolation. Return draft settings, checks, and decisions for P2. Stop without applying them.</pre>
+    </section>
+
+    <section class="card" id="p2" aria-labelledby="title-2">
+      <div class="eyebrow">P2 / Plan approval</div>
+      <h2 id="title-2">Review privileges and approve the plan</h2>
+      <p>Output: a build plan and object-by-object privilege matrix for review.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-2" aria-label="Copy prompt P2">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-2">P2. Using P0 and P1, propose a plan for the one-output pilot. Read docs/PRIVILEGE_MODEL.md, sql/00_bootstrap.sql, sql/01_foundation.sql, and sql/01a_account_prerequisites.sql as references only. Do not run them, edit files, or execute write SQL.
+
+List exact operations and privileges per object: read access to the approved output (use a governed projection if column-level exposure must be restricted), existing warehouse and schema usage, builder creation rights in the approved schemas, and distinct steward and leadership access for P8-P9. Review effective grants and the app and procedure execution identities. Use existing dedicated roles; never give the app or viewers the builder role.
+
+The pilot uses aggregate SQL, without native DMF attachment, shared account monitoring results, broad imports, recurring jobs, or external access. If access is missing, describe the smallest object-scoped request to the platform owner; do not apply it or switch roles to bypass it. Show the local file list, proposed DEV changes, fixture-only cleanup, verification steps, and stop conditions. Stop for plan approval before implementation.</pre>
+    </section>
+
+    <section class="card" id="p3" aria-labelledby="title-3">
+      <div class="eyebrow">P3 / Local build, then approved DEV execution</div>
+      <h2 id="title-3">Build and verify the pilot control plane</h2>
+      <p>Output: an approved, verified control schema ready for pilot rules and monitors.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-3" aria-label="Copy prompt P3">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-3">P3. Require the approved P2 plan and exact DEV scope; stop if either is missing. Implement the local config and fail-closed guard from P1 and an adapted pilot/sql/10_control_plane.sql. Read sql/10_dq_control_plane.sql, sql/12_procedures.sql, and sql/17_inline_evaluation.sql before adapting individual definitions. Leave the reference files unchanged.
+
+Start with STEWARD, RULE_LIBRARY, MONITOR_CONFIG, DMF_RESULT_HISTORY, ISSUE_LOG, and REMEDIATION_LOG. Include only the bookkeeping needed by this pilot; seed no demo data. Use the later latest-result view in 17 as a reference, but match by exact monitor ID and inline source, not by metric name and column list alone. Omit account-wide coverage, attach/sync/snapshot code, bulk evaluation, broad grants, and ops scripts. Create new objects only in the approved schema; report conflicts instead of replacing objects.
+
+Show the exact diff, ordered files, roles, FQNs, and verification steps. Wait for separate explicit approval of this DEV batch. Use this command shape with every placeholder resolved:
+
+snow sql -c "&lt;approved-dev-alias&gt;" --role "&lt;approved-dev-builder-role&gt;" --warehouse "&lt;approved-dev-warehouse&gt;" --database "&lt;approved-dev-database&gt;" --schema "&lt;approved-dq-schema&gt;" --secondary-roles NONE -f config/environments/dev.local.sql -f pilot/sql/00_assert_dev.sql -f pilot/sql/10_control_plane.sql
+
+Load config, guard, and reviewed changes on the same connection so session variables persist. Before writes, test that a guard error stops subsequent statements using a harmless statement on this CLI version. If it does not, stop. Do not run the stock bootstrap; it can print CONFIGURATION INCOMPLETE or INVALID without aborting. Stop on a warning, mismatch, missing privilege, or unexpected partial change. DDL is not an all-or-nothing batch.
+
+After approved execution, verify only the expected objects in the named schema and confirm that they are empty as planned. Object setup does not prove measurement. Return created objects, verified status, and applicable query IDs for P4. Do not apply another batch without approval.</pre>
+    </section>
+
+    <section class="card" id="p4" aria-labelledby="title-4">
+      <div class="eyebrow">P4 / Read-only</div>
+      <h2 id="title-4">Confirm the output grain</h2>
+      <p>Output: a reviewed data contract and three check definitions.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-4" aria-label="Copy prompt P4">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-4">P4. On the pinned DEV connection and approved read role, recheck actual session context. Use only the P0 output FQN. Review its allowlisted column metadata and confirm with the owner what one row represents, which columns form the key, their types, and which are required. For a periodic output, confirm the business period and its encoding; do not infer time or uniqueness from a column name. Do not create or rebuild the output.
+
+Draft rules for a nonempty output, null in any required key column, and duplicate complete keys at the confirmed grain. Describe what each count means, what empty output means, and who owns the result. Use exact FQN and column allowlists, not SELECT * or data samples. Design a small separate fixture using invented keys, such as a synthetic record ID and reporting period, never copied rows.
+
+Return the confirmed grain and column allowlist, a proposed domain/layer label and steward, and the fixture plan. Stop before baselining if the grain or allowlist is unconfirmed. No writes or scope expansion.</pre>
+    </section>
+
+    <section class="card" id="p5" aria-labelledby="title-5">
+      <div class="eyebrow">P5 / Read-only baseline</div>
+      <h2 id="title-5">Measure before setting thresholds</h2>
+      <p>Output: aggregate results, proposed comparisons, and deterministic fixture expectations.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-5" aria-label="Copy prompt P5">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-5">P5. With the confirmed P4 grain and the pinned DEV read connection/role, show the exact aggregate SQL for the approved output before running it. Use only allowlisted columns and return counts, not keys or rows. Do not create objects or collect account-wide metrics.
+
+Measure (1) total rows, (2) rows with at least one null required key column, and (3) distinct complete keys with more than one row, excluding keys containing nulls. The third count is duplicate groups, not extra rows. Propose thresholds of row count &gt;= 1, null-key rows = 0, and duplicate groups = 0, with business meaning, severity, and steward action. If baseline data conflicts with the expected grain, ask for review rather than tuning away a defect. A measured empty output fails volume; other zeros do not mean it is healthy. No measurement is NO_DATA, not zero or PASS.
+
+Record expected counts for four invented fixture cases before any writes: empty (0, 0, 0); one valid row (1, 0, 0); a valid row and a null-key row (2, 1, 0); two copies of one complete key (2, 0, 1). These are expected until verified on the fixture. Return the result and threshold matrix for P6 and stop before registration.</pre>
+    </section>
+
+    <section class="card" id="p6" aria-labelledby="title-6">
+      <div class="eyebrow">P6 / Scoped registration and evaluation</div>
+      <h2 id="title-6">Register monitors without attachment</h2>
+      <p>Output: known monitor IDs and a verified inline measurement per output check.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-6" aria-label="Copy prompt P6">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-6">P6. Use the pinned DEV scope, P3 objects, and approved P5 rule matrix. Propose the local plan and stop for approval before editing. Read SP_REGISTER_MONITOR and SP_ATTACH_MONITOR in sql/12_procedures.sql and the inline path in sql/17_inline_evaluation.sql. Adapt, do not run, those files.
+
+Seed or verify an active named STEWARD mapped to the authenticated user and a RULE_LIBRARY entry per approved check before creating monitors. Rule scope, metric reference or reviewed query-handler mapping, category, and remediation hint are rule metadata. For query-backed checks use explicit allowlisted handlers. Do not invent native DMF names or evaluate SQL from configuration. Compare existing IDs and definitions before reuse; report conflicts instead of overwriting.
+
+Preserve the registration contract in this order:
+P_RULE_ID, P_TARGET_DATABASE, P_TARGET_SCHEMA, P_TARGET_OBJECT,
+P_TARGET_OBJECT_TYPE, P_TARGET_COLUMN, P_TARGET_ARGUMENTS, P_SCHEDULE,
+P_THRESHOLD_OPERATOR, P_THRESHOLD_VALUE, P_SEVERITY, P_DOMAIN, P_LAYER,
+P_STEWARD_ID, P_SLA_HOURS, P_BUSINESS_CONTEXT, P_AUTO_ATTACH.
+
+Example for the table-scoped fixture volume check, with placeholders to resolve:
+CALL &lt;approved-control-schema-FQN&gt;.SP_REGISTER_MONITOR(
+  '&lt;row-count-rule-id&gt;', '&lt;fixture-db&gt;', '&lt;fixture-schema&gt;', '&lt;fixture-table&gt;',
+  'TABLE', NULL, NULL, NULL, '&gt;=', 1, 'HIGH', '&lt;domain&gt;', '&lt;layer&gt;',
+  '&lt;steward-id&gt;', &lt;approved-sla-hours&gt;, 'Output must be nonempty', FALSE
+);
+
+Require P_AUTO_ATTACH = FALSE and reject unapproved checks, target types, FQNs, columns, or arguments. The stock procedure returns MON_... before " | not attached". Capture that ID and verify the persisted binding. FALSE skips attaching; it does not detach an existing association. The schedule value is metadata only for this pilot. Do not call SP_ATTACH_MONITOR(P_MONITOR_ID); it takes one ID and is out of scope.
+
+Create the empty fixture at its approved FQN before registering its volume binding. Register the three output monitors and the fixture volume monitor. Leave the fixture unmeasured until P7. Adapt SP_EVALUATE_INLINE to require a known non-null ID and write exact monitor-keyed history with REFERENCE_ID = 'INLINE'. It writes results, not issues. Show the diff and guarded DEV commands, including calls, and wait for separate explicit execution approval. Then measure one explicit output ID at a time. Verify fresh timestamp, value, and PASS/FAIL in the adapted V_MONITOR_LATEST_RESULT, and compare with P5 on the same data version or explain differences. Missing, skipped, or failed measurements do not pass; procedure counters describe execution, not outcome. Return thresholds, monitor IDs, and evidence. No associations, recurring jobs, alerts, or writes to the output.</pre>
+    </section>
+
+    <section class="card" id="p7" aria-labelledby="title-7">
+      <div class="eyebrow">P7 / Fixture and issue lifecycle</div>
+      <h2 id="title-7">Prove failure and revalidation on the same issue</h2>
+      <p>Output: observed issue states and an audit trail tied to a verified identity.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-7" aria-label="Copy prompt P7">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-7">P7. Use only the pinned DEV scope and the explicit fixture volume monitor ID from P6. Propose the fixture mutations, issue actions, and tests; stop for plan approval before editing. Check the P5 truth cases on the P6 fixture using invented keys and the reviewed query logic, never by changing the read-only output. Leave the fixture empty before detection.
+
+Use SP_EVALUATE_INLINE(&lt;fixture-monitor-id&gt;) to record a fresh measured value of 0 against &gt;= 1. Adapt detection to accept one explicit allowlisted monitor ID and its fresh measurement. Use only the fixture ID for acceptance. The stock SP_EVALUATE_MONITORS() is unscoped and SP_RUN_INLINE_CYCLE() adds bulk work and ops collection; do not use them. Assert that one OPEN issue is created with the expected value, threshold, and steward. Reprocessing the same measurement must not duplicate that issue or its detection audit. Capture the issue ID.
+
+Adapt the patterns in sql/12_procedures.sql. Do not expose the stock P_ACTOR argument or unrestricted revalidation. Resolve identity from the authenticated Snowflake session and verify it inside the action; stop if it is an owner/service identity rather than the steward. Verify active assignment and allowed transition server-side, bind values, and make state and audit updates atomic. Revalidate by running the same allowlisted handler as P6 against the live target, not stale history or the stock metric-name heuristic. On measurement error, leave the issue state unchanged and report the error.
+
+Show the exact diff, object/role changes, and each guarded DEV test batch. Wait for separate explicit approval before any DEV write or stateful call. After the vetted actions exist, have the platform owner separately approve or apply any missing USAGE on the exact procedure signatures and their parents for the named steward role. No base-table writes. Verify the grant and use the approved test identity, or block the test.
+
+While the fixture is empty, record a resolution claim (RESOLVED/PENDING), remeasure, and assert the same issue becomes OPEN/STILL_FAILING with value 0. Then insert one valid invented row, record another claim, and revalidate the same ID to RESOLVED/CONFIRMED_FIXED with value 1. Inspect timestamps, actor, status, and audit events for both branches. Stock revalidation writes issue and audit state, not measurement history; if the adaptation also records history, label it INLINE. Return counts, issue ID, transitions, and query IDs. Do not proceed on a failed or untested case.</pre>
+    </section>
+
+    <section class="card" id="p8" aria-labelledby="title-8">
+      <div class="eyebrow">P8 / Governed projections, not alerts</div>
+      <h2 id="title-8">Create separate leadership and steward views</h2>
+      <p>Output: two reviewed data interfaces with different entitlements.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-8" aria-label="Copy prompt P8">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-8">P8. Use the pinned DEV scope and the proven P6-P7 backend. Show the local plan and stop for approval before editing. Build a counts-only leadership projection: configured, measured PASS/FAIL, NO_DATA, and open issue count. Use the three output monitors as the coverage denominator and exclude the fixture. Expose no raw keys, individual issues, or steward notes. Missing coverage must not appear green.
+
+Build a separate steward projection with only the issue ID, assigned steward, check name, value, threshold, status, revalidation status, and action guidance. Keep RESOLVED/PENDING issues visible and actionable by the assigned steward. Enforce active assignment server-side. Stewards get only that projection and vetted issue actions; leadership gets neither. No base tables, raw source reads, drill-down, config edits, or stock procedures. Check effective and inherited access, not just which page is visible.
+
+Defer notifications entirely. Do not install tasks, alerts, digests, integrations, or recipients, even for test firing. TABLE_ONLY is not a lock on pre-existing enabled email alerts. Do not run sql/13_ops_alerting_procs.sql or sql/16_orchestration.sql.
+
+Show the exact diff, target FQNs, and scoped grants for review. Wait for separate explicit DEV execution approval; route missing grants to the platform owner. Return projection columns, verified allowed and denied accesses, and the role map for P9. Mark unverified authorization as blocked and do not expose the steward view.</pre>
+    </section>
+
+    <section class="card" id="p9" aria-labelledby="title-9">
+      <div class="eyebrow">P9 / Build and acceptance test</div>
+      <h2 id="title-9">Build your app and test it in DEV</h2>
+      <p>Output: a new app tested with approved DEV identities, not a deployment of the sample.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-9" aria-label="Copy prompt P9">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-9">P9. Build a new pilot app in pilot/app/ using the verified P6-P8 interfaces. The bundled streamlit/ source is reference-only with known runtime and access-control gaps. Do not deploy or rename its reference manifest. Use its overview and issue queue only for layout ideas. Show the plan, new app FQN, runtime, identity paths, and tests; stop for plan approval before editing.
+
+Implement a counts-only leadership view and steward queue with guidance, resolution claim, and revalidation for assigned issues. Show empty, NO_DATA, and error states. No admin page, SQL console, free-form SQL, raw-row drill-down, monitor editing, email, or scheduled runs. Enforce identity, assignment, and transition in the backend, bind inputs, and keep user-specific data and sessions out of shared caches. Never route a steward request to a broad owner-rights connection as a fallback.
+
+Streamlit-in-Snowflake uses owner privileges by default. st.user.user_name identifies the viewer but does not authorize SQL. For the restricted caller connection (snowflake-callers-rights), verify the approved container runtime, Streamlit 1.53.1 or later, caller grants, and actual viewer identity and role. Do not assume the Snowsight-selected role is the default role used by the connection. If you cannot verify trusted identity and access separation, leave the steward app undeployed. Do not create compute pools, integrations, or broader permissions as a workaround.
+
+Run local UI tests with synthetic mocks. Show the exact diff, pinned DEV account/connection/role/warehouse, allowed app and stage FQNs, and guarded commands. Check that the app FQN is unused; do not replace an app. Guard the session that uploads files or creates the app, and every acceptance-write session. If deployment opens a session that cannot be guarded, stop. Wait for separate explicit approval before deployment or acceptance writes. Before testing, have the platform owner separately review and apply any missing USAGE on the new app and parents for the named DEV viewer roles. Verify effective grants; no wider sharing.
+
+1. Confirm the three fresh INLINE output measurements match the leadership aggregates and exclude the fixture. Test the same aggregate logic on an isolated read-only VALUES input with three configured checks and two measurements: expect three configured, two measured, and one NO_DATA. Exercise that response in local UI tests; do not clear pilot history or treat mock results as live role evidence.
+2. Reset only the fixture to empty and record a fresh failing result while keeping issue and audit history. Verify the assigned steward sees the new OPEN issue. In separate real test sessions, verify leadership sees aggregates only and the unassigned steward cannot see the issue or claim resolution even with its ID. Verify denial in the backend as well as the UI.
+3. With the assigned steward, claim resolution and check that RESOLVED/PENDING remains actionable. While the issue is eligible, verify leadership and the unassigned steward cannot revalidate it. Denied actions must not change state or record a success event. Then prove OPEN/STILL_FAILING before the fix and RESOLVED/CONFIRMED_FIXED after it, on the same new issue ID, as in P7. Check the UI against stored state and actor evidence, test for cross-session leakage, and verify both viewer roles are denied config and raw-row access.
+4. Confirm no native association, schedule, task, alert, notification, or out-of-scope change was introduced. A recent history count is not evidence of a scheduled run or issue acceptance.
+
+Return pass/fail/blocked/not-run for each check, with query IDs, role context, counts, and issue/audit states. Store evidence in your approved location outside Git. Do not mark DEV acceptance complete with any required test unrun or failing.</pre>
+    </section>
+
+    <section class="card" id="p10" aria-labelledby="title-10">
+      <div class="eyebrow">P10 / Handoff and change control</div>
+      <h2 id="title-10">Verify actual bindings and policies</h2>
+      <p>Output: a scoped evidence checklist and remaining release blockers.</p>
+      <div class="toolbar"><button type="button" data-copy="prompt-10" aria-label="Copy prompt P10">Copy prompt</button><span class="copy-status" role="status"></span></div>
+      <pre id="prompt-10">P10. Recheck the pinned DEV context and review P9 evidence. Compare exact output, fixture, and control-object bindings and effective grants with the plan. Inspect actual Snowflake associations and expected masking/row access policies using target-scoped authorized metadata or platform-owner evidence. Report what is present, absent, or unverified. Neither MONITOR_CONFIG.is_attached nor SP_SYNC_ATTACHMENTS proves actual state; stale flags can remain. No new association is expected in this pilot.
+
+If a DEV rebuild is separately requested, show its diff, exact target, before-state evidence, and preservation/recovery plan. Stop for explicit approval of the rebuild. Do not rebuild the read-only business output or run promotion here. After any approved pilot rebuild, compare actual bindings, policies, grants, attachments, and runtime identity. Rerun scoped inline and access tests with approval for stateful calls. If no rebuild ran, mark post-rebuild checks not run.
+
+Return the acceptance matrix, evidence to retain, and the smallest next change if needed. Leave native scheduling, expectations, anomaly detection, more outputs, synchronization jobs, outbound alerts, and promotion out of scope. For a future approved native attachment, review object-wide cadence and the documented non-owner EXECUTE AS ROLE path. Require a native result tied to the exact association before calling it scheduled monitoring. Inline checks are not a synchronous publish gate.</pre>
+    </section>
+
+    <footer>
+      <p><a href="../README.md">Repository overview</a> &nbsp;|&nbsp; <a href="EXTENDING.md">Reference map</a> &nbsp;|&nbsp; <a href="#start">Back to top</a></p>
+    </footer>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll('button[data-copy]')) {
+      button.addEventListener('click', async () => {
+        const prompt = document.getElementById(button.dataset.copy);
+        const status = button.parentElement.querySelector('.copy-status');
+        try {
+          await navigator.clipboard.writeText(prompt.textContent.trim());
+          status.textContent = 'Copied.';
+        } catch {
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(prompt);
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent = 'Selected. Press Ctrl+C or Command+C to copy.';
+          } else {
+            status.textContent = 'Select the prompt text below to copy it manually.';
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
